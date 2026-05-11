@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ON CLOUD 9 - Ticket Calculator (KLAB v7)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/tabler-icons.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Bebas+Neue&display=swap');
+
+* { font-family: 'Noto Sans Thai', sans-serif; }
+
+:root {
+  --neon-pink: #E8457A;
+  --neon-purple: #7B5CF0;
+  --neon-cyan: #06B6D4;
+  --neon-green: #1CC8A0;
+  --neon-yellow: #F5C842;
+  --dark-bg: #0a0e27;
+  --card-bg: #1a1f3a;
+}
+
+html, body { margin: 0; padding: 0; height: 100%; overflow-x: hidden; }
+body { background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1629 100%); background-attachment: fixed; color: #e0e0e0; }
+
+.neon-glow { box-shadow: 0 0 20px rgba(232, 69, 122, 0.5), 0 0 40px rgba(123, 92, 240, 0.3); border: 1px solid rgba(232, 69, 122, 0.3); }
+.glass { background: rgba(26, 31, 58, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+
+.header-gradient { background: linear-gradient(135deg, rgba(232, 69, 122, 0.15) 0%, rgba(123, 92, 240, 0.15) 100%); border-bottom: 2px solid rgba(232, 69, 122, 0.3); position: relative; z-index: 40; }
+.logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 3px; background: linear-gradient(135deg, #E8457A, #7B5CF0, #06B6D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 30px rgba(232, 69, 122, 0.3); }
+.logo-sub { font-size: 0.75rem; letter-spacing: 2px; color: #06B6D4; text-transform: uppercase; font-weight: 600; }
+
+.nav-container { position: relative; z-index: 35; background: rgba(10, 14, 39, 0.5); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.nav-btn { position: relative; padding: 10px 20px; font-size: 0.9rem; font-weight: 600; color: #b0b0b0; border: none; background: transparent; cursor: pointer; transition: all 0.3s ease; white-space: nowrap; }
+.nav-btn.active { color: #E8457A; border-bottom: 2px solid #E8457A; }
+
+.search-input { background: rgba(26, 31, 58, 0.6); border: 1px solid rgba(232, 69, 122, 0.2); color: #e0e0e0; outline: none; }
+.btn-primary { background: linear-gradient(135deg, #E8457A, #7B5CF0); color: white; border: none; padding: 12px 24px; border-radius: 25px; font-weight: 700; cursor: pointer; box-shadow: 0 0 15px rgba(232, 69, 122, 0.3); transition: 0.3s; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(232, 69, 122, 0.5); }
+.btn-klab { background: linear-gradient(135deg, #F5C842, #E8457A); color: white; border: none; padding: 15px 30px; border-radius: 30px; font-weight: 900; cursor: pointer; box-shadow: 0 0 20px rgba(245, 200, 66, 0.4); transition: 0.3s; text-transform: uppercase; font-size: 1.1rem; }
+.btn-klab:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(245, 200, 66, 0.6); }
+
+.member-chip { background: rgba(26, 31, 58, 0.5); border: 1px solid rgba(123, 92, 240, 0.3); color: #b0b0b0; padding: 10px 12px; border-radius: 12px; cursor: pointer; text-align: center; }
+.member-chip.selected { background: linear-gradient(135deg, #7B5CF0, #06B6D4); color: white; box-shadow: 0 0 20px rgba(123, 92, 240, 0.5); }
+
+.result-card { background: rgba(26, 31, 58, 0.6); border: 1px solid rgba(123, 92, 240, 0.2); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+.result-name { font-size: 1.3rem; font-weight: 700; color: #06B6D4; margin-bottom: 12px; }
+
+/* SLOT ITEM */
+.slot-item { background: rgba(26, 31, 58, 0.6); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; transition: 0.2s; }
+.slot-item.zero-round { opacity: 0.4; border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05); }
+.slot-info { flex: 1; min-width: 150px; }
+.slot-time-booth { font-size: 0.95rem; font-weight: 700; color: #e0e0e0; }
+.slot-price-calc { font-size: 0.8rem; color: #06B6D4; font-weight: 500; }
+
+.slot-controls { display: flex; align-items: center; gap: 10px; }
+.round-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(123, 92, 240, 0.4); background: rgba(123, 92, 240, 0.1); color: #c4b5fd; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; }
+.round-btn:hover { background: rgba(123, 92, 240, 0.3); }
+.round-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+.round-count { font-size: 1rem; font-weight: 700; color: #fff; min-width: 20px; text-align: center; }
+
+.btn-set-zero { width: 34px; height: 34px; border-radius: 8px; background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+.btn-set-zero:hover { background: rgba(239, 68, 68, 0.4); color: #fff; transform: scale(1.1); }
+
+.price-bar { background: linear-gradient(135deg, rgba(28, 200, 160, 0.2), rgba(6, 182, 212, 0.2)); border: 2px solid rgba(28, 200, 160, 0.4); border-radius: 12px; padding: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+.price-bar-value { font-size: 1.8rem; font-weight: 900; color: #1CC8A0; }
+
+.selected-bar { background: rgba(26, 31, 58, 0.8); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.selected-chip { background: linear-gradient(135deg, #7B5CF0, #06B6D4); color: white; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+
+/* KLAB MODAL */
+#klabModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(10px); }
+.klab-content { background: #1a1f3a; color: #fff; width: 100%; max-width: 500px; border-radius: 24px; padding: 40px; border: 2px solid #F5C842; box-shadow: 0 0 50px rgba(245, 200, 66, 0.3); text-align: center; position: relative; overflow: hidden; }
+.klab-content::before { content: 'แกลบ'; position: absolute; top: -20px; right: -20px; font-size: 8rem; font-weight: 900; color: rgba(255,255,255,0.03); transform: rotate(15deg); pointer-events: none; }
+.klab-title { font-size: 2.5rem; font-weight: 900; color: #F5C842; margin-bottom: 10px; text-shadow: 0 0 20px rgba(245, 200, 66, 0.5); }
+.klab-subtitle { color: #a0a0a0; margin-bottom: 20px; font-size: 1rem; }
+.klab-total-box { background: rgba(0,0,0,0.3); border-radius: 16px; padding: 15px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); }
+.klab-total-label { font-size: 0.7rem; color: #888; text-transform: uppercase; letter-spacing: 2px; }
+.klab-total-value { font-size: 2.5rem; font-weight: 900; color: #E8457A; }
+.klab-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.klab-stat-item { background: rgba(255,255,255,0.05); padding: 12px; border-radius: 12px; }
+.klab-stat-val { font-size: 1.2rem; font-weight: 700; color: #06B6D4; }
+.klab-stat-lab { font-size: 0.65rem; color: #888; }
+.klab-message { font-style: italic; color: #F5C842; margin-bottom: 20px; font-size: 0.85rem; }
+
+.custom-scrollbar::-webkit-scrollbar { width: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #E8457A; border-radius: 10px; }
+
+.fade-in { animation: fadeInUp 0.5s ease; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.empty-state { text-align: center; padding: 40px 20px; color: #707070; }
+.empty-state-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header-gradient">
+  <div class="max-w-7xl mx-auto px-4 py-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="logo-text">ON CLOUD 9</div>
+        <div class="logo-sub">BNK48 × CGM48 FESTIVAL</div>
+      </div>
+      <div class="text-right hidden md:block">
+        <p class="text-sm font-bold text-yellow-400">30 MAY – 1 JUN 2026</p>
+        <p class="text-xs text-cyan-400">MCC Hall · Bangkae</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAVIGATION -->
+<div class="nav-container">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex gap-2 overflow-x-auto py-2">
+      <button id="nav-calc" onclick="showPage('calc',this)" class="nav-btn active"><i class="ti ti-ticket mr-2"></i>คำนวณบัตร</button>
+      <button id="nav-bod" onclick="showPage('bod',this)" class="nav-btn"><i class="ti ti-alert-triangle mr-2"></i>บด System</button>
+      <button id="nav-activities" onclick="showPage('activities',this)" class="nav-btn"><i class="ti ti-info-circle mr-2"></i>รายละเอียด</button>
+      <button id="nav-summary" onclick="showPage('summary',this)" class="nav-btn"><i class="ti ti-chart-bar mr-2"></i>สรุปรวม</button>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <!-- PAGE: CALC -->
+  <div id="page-calc" class="page-content fade-in">
+    <div class="space-y-6">
+      <div class="relative">
+        <i class="ti ti-search absolute left-4 top-3 text-cyan-400"></i>
+        <input type="text" id="searchInput" placeholder="ค้นหาชื่อเมมเบอร์..." oninput="filterMembers()" class="w-full search-input rounded-xl pl-12 pr-4 py-3 text-base">
+      </div>
+      
+      <div class="flex flex-wrap gap-3">
+        <button id="day-all" onclick="setDay('all',this)" class="btn-primary">ทุกวัน</button>
+        <button id="day-30may" onclick="setDay('30 May',this)" class="btn-secondary">30 May</button>
+        <button id="day-31may" onclick="setDay('31 May',this)" class="btn-secondary">31 May</button>
+        <button id="day-1june" onclick="setDay('1 June',this)" class="btn-secondary">1 June</button>
+      </div>
+
+      <div id="selectedBar" class="selected-bar hidden">
+        <span class="text-cyan-400 font-bold"><i class="ti ti-users mr-2"></i>เลือกแล้ว:</span>
+        <div id="selChips" class="flex flex-wrap gap-2 flex-1"></div>
+        <button onclick="clearAll()" class="text-pink-400 hover:text-pink-300 font-bold text-sm">ล้างทั้งหมด</button>
+      </div>
+
+      <div id="totalPriceBar" class="price-bar hidden">
+        <div>
+          <span class="text-gray-400 font-bold block text-sm">ยอดเงินรวมทั้งหมด</span>
+          <span id="totalPriceValue" class="price-bar-value">0 บาท</span>
+        </div>
+      </div>
+
+      <div id="memberGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+      
+      <div id="calcResults" class="space-y-4"></div>
+      
+      <!-- KLAB BUTTON AT BOTTOM -->
+      <div id="klabBtnContainer" class="flex justify-center py-10 hidden">
+        <button onclick="openKlab()" class="btn-klab flex items-center gap-3">
+          <i class="ti ti-soup text-2xl"></i> สรุปยอด (แกลบ MODE)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTHER PAGES -->
+  <div id="page-bod" class="page-content fade-in hidden"><div id="bodResults" class="space-y-4"></div></div>
+  <div id="page-activities" class="page-content fade-in hidden"><div id="activitiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div></div>
+  <div id="page-summary" class="page-content fade-in hidden"><div id="summaryContent" class="space-y-6"></div></div>
+</div>
+
+<!-- KLAB MODAL -->
+<div id="klabModal">
+  <div id="klabCaptureArea" class="klab-content fade-in">
+    <div class="klab-title">แกลบ MODE</div>
+    <div class="klab-subtitle">ON CLOUD 9 - Detailed Summary</div>
+    
+    <div class="klab-total-box">
+      <div class="klab-total-label">ยอดรวมสุทธิ</div>
+      <div id="klabTotalValue" class="klab-total-value">0฿</div>
+    </div>
+
+    <div id="klabItemList" class="text-left space-y-3 max-h-[35vh] overflow-y-auto mb-4 pr-2 custom-scrollbar">
+      <!-- Items injected here -->
+    </div>
+
+    <div class="klab-stats">
+      <div class="klab-stat-item">
+        <div id="klabMamaCount" class="klab-stat-val">0</div>
+        <div class="klab-stat-lab">ซองบะหมี่กึ่งฯ</div>
+      </div>
+      <div class="klab-stat-item">
+        <div id="klabTicketCount" class="klab-stat-val">0</div>
+        <div class="klab-stat-lab">จำนวนใบตั๋ว</div>
+      </div>
+    </div>
+
+    <div id="klabMessage" class="klab-message">"ความรักกินไม่ได้ แต่ตั๋วกินได้... (กินน้ำตา)"</div>
+    
+    <div class="text-[10px] text-gray-500 mb-4 italic">สร้างโดย ON CLOUD 9 Calculator</div>
+
+    <div class="flex gap-3 no-capture">
+      <button onclick="downloadKlabImage()" class="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white py-3 rounded-xl font-bold transition flex items-center justify-center gap-2">
+        <i class="ti ti-download"></i> ดาวน์โหลด
+      </button>
+      <button onclick="shareKlab()" class="flex-1 bg-purple-600 hover:bg-purple-500 text-white py-3 rounded-xl font-bold transition flex items-center justify-center gap-2">
+        <i class="ti ti-share"></i> แชร์
+      </button>
+      <button onclick="closeKlab()" class="w-12 bg-gray-700 hover:bg-gray-600 text-white py-3 rounded-xl font-bold transition flex items-center justify-center">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BOOTHS = [
+  { k: "Ponytail", s: "Ponytail", t: 1, price: 250 },
+  { k: "บนเนินเขา", s: "บนเนินเขา", t: 1, price: 250 },
+  { k: "SNS", s: "SNS", t: 5, price: 1250 },
+  { k: "LIP", s: "LIP", t: 1, price: 250 },
+  { k: "BWB", s: "BWB", t: 1, price: 250 },
+  { k: "ใจมันสั้น", s: "ใจมันสั้น", t: 1, price: 250 },
+  { k: "WohOhOh", s: "WohOhOh", t: 1, price: 250 },
+  { k: "ChaBaCha", s: "ChaBaCha", t: 1, price: 150 },
+  { k: "YCDI", s: "YCDI", t: 1, price: 250 }
+];
+const DAYS = ["30 May", "31 May", "1 June"];
+const DATA = {
+  "Ponytail":{"30 May":{"14:30-15:30":["Pancake","Khowjow","Nana"],"15:30-16:30":["Yoghurt","Galeya","Jew"],"16:30-17:30":["Marine","Blythe","Praew"],"17:30-18:30":["Micha","Patt","Niya"],"18:30-19:30":["Janry","Arlee","Luksorn"],"19:30-20:30":["Hoop","Nammonn","Praifa"]},"31 May":{"10:30-11:30":["Grape","Mail","Inkcha"],"11:30-12:30":["Nall","Mayji","Proud"],"12:30-13:30":["Jingjing","Lookked","Shenae"],"13:30-14:30":["Lingling","Hongyok","Kwan"],"14:30-15:30":["Monet","Ginna","Sindy"],"15:30-16:30":["L","Wawa","Nisha"],"16:30-17:30":["Fame","Punpon","Blythe"],"17:30-18:30":["Satangpound","Emma","Prae"],"18:30-19:30":["Ploen","Else","Tara"],"19:30-20:30":["Pancake","Chifa","Ginna"]},"1 June":{"10:30-11:30":["Saonoi","Emma","Nisha"],"11:30-12:30":["Ginna","Punpon","Satangpound"],"12:30-13:30":["Emmy","Sindy","Lewlew"],"13:30-14:30":["Berry","Valentine","Tara"],"14:30-15:30":["Namphet","Wawa","Ploen"],"15:30-16:30":["Chifa","Lookked","Arlee"],"16:30-17:30":["Rose","Mint","Mirin"],"17:30-18:30":["Palmmy","L","Neen"],"18:30-19:30":["Neen","Galeya","Jew"],"19:30-20:30":["Nammonn","Monet","Jingjing"]}},
+  "บนเนินเขา":{"30 May":{"14:30-15:30":["Neen","Proud","Namphet"],"15:30-16:30":["Hongyok","Kwan","Satangpound"],"16:30-17:30":["Nall","Mayji","Luksorn"],"17:30-18:30":["Blythe","Cartoon","Grape"],"18:30-19:30":["Berry","Saonoi","Rose"],"19:30-20:30":["Arlee","Galeya","Khaimook"]},"31 May":{"10:30-11:30":["Shenae","Valentine","Proud"],"11:30-12:30":["Nammonn","Khaimook","Cartoon"],"12:30-13:30":["Khowjow","Inkcha","Nana"],"13:30-14:30":["Niya","Cartoon","Saonoi"],"14:30-15:30":["Praew","Mint","Mirin"],"15:30-16:30":["Hoop","Micha","Palmmy"],"16:30-17:30":["Wawa","Mail","Praifa"],"17:30-18:30":["Luksorn","Chifa","Lingling"],"18:30-19:30":["Lookked","Lewlew","Nisha"],"19:30-20:30":["Yoghurt","Rose","Kwan"]},"1 June":{"10:30-11:30":["Nammonn","Valentine","Niya"],"11:30-12:30":["Jew","Prae","Neen"],"12:30-13:30":["Pancake","Ploen","Else"],"13:30-14:30":["L","Palmmy","Nisha"],"14:30-15:30":["Micha","Patt","Ginna"],"15:30-16:30":["Fame","Yoghurt","Mirin"],"16:30-17:30":["Monet","Emma","Punpon"],"17:30-18:30":["Janry","Wawa","Tara"],"18:30-19:30":["Marine","Jingjing","Mayji"],"19:30-20:30":["Emmy","Sindy","Berry"]}},
+  "SNS":{"30 May":{"14:30-15:30":["Grape","Mail","Lookked"],"15:30-16:30":["Micha","Patt","Ploen"],"16:30-17:30":["Fame","Saonoi","Rose"],"17:30-18:30":["Yoghurt","Else","Hongyok"],"18:30-19:30":["Hoop","Wawa","Valentine"],"19:30-20:30":["Nall","Mayji","Praew"]},"31 May":{"10:30-11:30":["Tara","Prae","Praifa"],"11:30-12:30":["Shenae","Ploen","Hongyok"],"12:30-13:30":["Monet","Ginna","Praew"],"13:30-14:30":["Khowjow","Inkcha","Mirin"],"14:30-15:30":["Proud","Punpon","Nall"],"15:30-16:30":["Blythe","Cartoon","Mint"],"16:30-17:30":["Kwan","Emma","Rose"],"17:30-18:30":["Nammonn","Khaimook","Namphet"],"18:30-19:30":["Janry","Patt","Niya"],"19:30-20:30":["Berry","Marine","Hongyok"]},"1 June":{"10:30-11:30":["Palmmy","Khowjow","Inkcha"],"11:30-12:30":["Micha","Shenae","Praifa"],"12:30-13:30":["Blythe","Cartoon","Monet"],"13:30-14:30":["Janry","Wawa","Khaimook"],"14:30-15:30":["Patt","Kwan","Nana"],"15:30-16:30":["Arlee","Galeya","Lookked"],"16:30-17:30":["Nall","Mayji","Praifa"],"17:30-18:30":["Jingjing","Satangpound","L"],"18:30-19:30":["Hoop","Saonoi","Proud"],"19:30-20:30":["Luksorn","Berry","Grape"]}},
+  "LIP":{"30 May":{"14:30-15:30":["Blythe","Cartoon","Lewlew"],"15:30-16:30":["Nammonn","Khaimook","Else"],"16:30-17:30":["Berry","Khowjow","Inkcha"],"17:30-18:30":["Nall","Mayji","Kwan"],"18:30-19:30":["Jew","Neen","Proud"],"19:30-20:30":["Janry","Satangpound","Shenae"]},"31 May":{"10:30-11:30":["Chifa","Nana","Namphet"],"11:30-12:30":["Niya","Prae","Blythe"],"12:30-13:30":["Mail","Luksorn","Praifa"],"13:30-14:30":["Neen","Shenae","Grape"],"14:30-15:30":["Hoop","Hongyok","Kwan"],"15:30-16:30":["Lingling","Lookked","Saonoi"],"16:30-17:30":["Patt","Valentine","Nisha"],"17:30-18:30":["Ploen","Rose","Fame"],"18:30-19:30":["Praew","Mint","Mirin"],"19:30-20:30":["Palmmy","Khowjow","Else"]},"1 June":{"10:30-11:30":["L","Ploen","Neen"],"11:30-12:30":["Arlee","Galeya","Khaimook"],"12:30-13:30":["Ginna","Hoop","Jew"],"13:30-14:30":["Pancake","Prae","Else"],"14:30-15:30":["Fame","Saonoi","Emma"],"15:30-16:30":["Monet","Punpon","Tara"],"16:30-17:30":["Yoghurt","Jingjing","Mail"],"17:30-18:30":["Marine","Patt","Chifa"],"18:30-19:30":["Emmy","Sindy","Wawa"],"19:30-20:30":["Micha","Rose","Palmmy"]}},
+  "BWB":{"30 May":{"14:30-15:30":["Arlee","Galeya","Luksorn"],"15:30-16:30":["Fame","Saonoi","Rose"],"16:30-17:30":["Janry","Valentine","Ploen"],"17:30-18:30":["Monet","Praifa","Inkcha"],"18:30-19:30":["Palmmy","Shenae","Satangpound"],"19:30-20:30":["Yoghurt","Lingling","Else"]},"31 May":{"10:30-11:30":["Nall","Mayji","Jingjing"],"11:30-12:30":["Kwan","Satangpound","Lingling"],"12:30-13:30":["Jew","Neen","Punpon"],"13:30-14:30":["Pancake","Nisha","Prae"],"14:30-15:30":["Emma","Valentine","Mail"],"15:30-16:30":["Marine","Ginna","Luksorn"],"16:30-17:30":["L","Lewlew","Lookked"],"17:30-18:30":["Blythe","Cartoon","Tara"],"18:30-19:30":["Hoop","Monet","Nana"],"19:30-20:30":["Berry","Micha","Patt"]},"1 June":{"10:30-11:30":["Emmy","Sindy","Micha"],"11:30-12:30":["Hongyok","Lewlew","Else"],"12:30-13:30":["Chifa","Namphet","Yoghurt"],"13:30-14:30":["Wawa","Nana","Patt"],"14:30-15:30":["Niya","Janry","Nisha"],"15:30-16:30":["Grape","Mail","Galeya"],"16:30-17:30":["Nammonn","Khaimook","Proud"],"17:30-18:30":["Lookked","Lewlew","Nall"],"18:30-19:30":["Praew","Mint","Mirin"],"19:30-20:30":["Khowjow","Inkcha","Tara"]}},
+  "ใจมันสั้น":{"30 May":{"14:30-15:30":["Marine","Mirin","Chifa"],"15:30-16:30":["Cartoon","Grape","Mail"],"16:30-17:30":["Nammonn","Khaimook","Arlee"],"17:30-18:30":["Wawa","Praew","Mint"],"18:30-19:30":["Emmy","Sindy","Nisha"],"19:30-20:30":["Palmmy","Luksorn","Kwan"]},"31 May":{"10:30-11:30":["Neen","Niya","Lookked"],"11:30-12:30":["Mint","Mirin","Wawa"],"12:30-13:30":["Blythe","Cartoon","Grape"],"13:30-14:30":["Nall","Mayji","Proud"],"14:30-15:30":["Arlee","Galeya","Jew"],"15:30-16:30":["Jingjing","Nana","Praifa"],"16:30-17:30":["Ploen","Praew","Else"],"17:30-18:30":["Hongyok","Valentine","Namphet"],"18:30-19:30":["L","Patt","Prae"],"19:30-20:30":["Hoop","Emma","Punpon"]},"1 June":{"10:30-11:30":["Else","Shenae","Nana"],"11:30-12:30":["Fame","Saonoi","Tara"],"12:30-13:30":["Satangpound","Emma","Nammonn"],"13:30-14:30":["Lingling","Punpon","Kwan"],"14:30-15:30":["Monet","Lewlew","Emmy"],"15:30-16:30":["Micha","Khowjow","Inkcha"],"16:30-17:30":["Pancake","Ginna","Namphet"],"17:30-18:30":["Berry","Rose","Niya"],"18:30-19:30":["Janry","Chifa","Lookked"],"19:30-20:30":["Yoghurt","Khaimook","Wawa"]}},
+  "WohOhOh":{"30 May":{"14:30-15:30":["L","Mint","Jingjing"],"15:30-16:30":["Tara","Prae","Praifa"],"16:30-17:30":["Shenae","Satangpound","Hoop"],"17:30-18:30":["Emmy","Sindy","Khowjow"],"18:30-19:30":["Grape","Mail","Mirin"],"19:30-20:30":["Micha","Patt","Niya"]},"31 May":{"10:30-11:30":["Ginna","Lingling","Hongyok"],"11:30-12:30":["Monet","Praew","Nisha"],"12:30-13:30":["Pancake","Emma","Namphet"],"13:30-14:30":["Arlee","Galeya","Luksorn"],"14:30-15:30":["Saonoi","Rose","Ploen"],"15:30-16:30":["Fame","Lewlew","Else"],"16:30-17:30":["Palmmy","Khowjow","Inkcha"],"17:30-18:30":["Yoghurt","Punpon","Jingjing"],"18:30-19:30":["Berry","Kwan","Marine"],"19:30-20:30":["Janry","Wawa","Praifa"]},"1 June":{"10:30-11:30":["Chifa","Jingjing","Nall"],"11:30-12:30":["Valentine","Janry","Micha"],"12:30-13:30":["Marine","Fame","Palmmy"],"13:30-14:30":["Jew","Neen","Proud"],"14:30-15:30":["Nammonn","Khaimook","Lookked"],"15:30-16:30":["Nall","Mayji","Nana"],"16:30-17:30":["Emmy","Sindy","Patt"],"17:30-18:30":["Fame","Namphet","Pancake"],"18:30-19:30":["Hoop","Saonoi","Emma"],"19:30-20:30":["Blythe","Cartoon","Luksorn"]}},
+  "ChaBaCha":{"30 May":{"14:30-15:30":["Niya","Ginna","Nisha"],"15:30-16:30":["Emmy","Sindy","Wawa"],"16:30-17:30":["Jew","Neen","Proud"],"17:30-18:30":["Pancake","Lingling","Prae"],"18:30-19:30":["Monet","Hongyok","Mint"],"19:30-20:30":["L","Khowjow","Inkcha"]},"31 May":{"10:30-11:30":["Emma","Lewlew","Punpon"],"11:30-12:30":["Fame","Saonoi","Rose"],"12:30-13:30":["Chifa","Ploen","Valentine"],"13:30-14:30":["Yoghurt","Else","Satangpound"],"14:30-15:30":["Nammonn","Khaimook","Namphet"],"15:30-16:30":["Janry","Prae","Tara"],"16:30-17:30":["Berry","Marine","Hongyok"],"17:30-18:30":["Palmmy","Khowjow","Inkcha"],"18:30-19:30":["Micha","Shenae","Praifa"],"19:30-20:30":["Blythe","Cartoon","Monet"]},"1 June":{"10:30-11:30":["Janry","Wawa","Khaimook"],"11:30-12:30":["Patt","Kwan","Nana"],"12:30-13:30":["Arlee","Galeya","Lookked"],"13:30-14:30":["Nall","Mayji","Praifa"],"14:30-15:30":["Jingjing","Satangpound","L"],"15:30-16:30":["Hoop","Saonoi","Proud"],"16:30-17:30":["Luksorn","Berry","Grape"],"17:30-18:30":["Praew","Mint","Mirin"],"18:30-19:30":["Blythe","Cartoon","Lewlew"],"19:30-20:30":["Grape","Mail","Jew"]}},
+  "YCDI":{"30 May":{"14:30-15:30":["Emmy","Sindy","Emma"],"15:30-16:30":["Palmmy","Punpon","Lingling"],"16:30-17:30":["Monet","Nisha","Mirin"],"17:30-18:30":["L","Satangpound","Berry"],"18:30-19:30":["Marine","Fame","Ploen"],"19:30-20:30":["Pancake","Prae","Valentine"]},"31 May":{"10:30-11:30":["Fame","Saonoi","Rose"],"11:30-12:30":["Jew","Neen","Else"],"12:30-13:30":["Arlee","Galeya","Lewlew"],"13:30-14:30":["Nammonn","Khaimook","Tara"],"14:30-15:30":["Yoghurt","Mayji","Niya"],"15:30-16:30":["Berry","Chifa","Satangpound"],"16:30-17:30":["Micha","Shenae","Namphet"],"17:30-18:30":["Janry","Wawa","Hoop"],"18:30-19:30":["Luksorn","Ginna","Lingling"],"19:30-20:30":["Praew","Mint","Mirin"]},"1 June":{"10:30-11:30":["Patt","Lookked","Marine"],"11:30-12:30":["Nall","Mayji","Praifa"],"12:30-13:30":["Niya","Proud","Jingjing"],"13:30-14:30":["Hongyok","Monet","Yoghurt"],"14:30-15:30":["Hoop","Kwan","Lingling"],"15:30-16:30":["Emmy","Sindy","Praew"],"16:30-17:30":["Blythe","Cartoon","Inkcha"],"17:30-18:30":["Grape","Mail","Nana"],"18:30-19:30":["Khowjow","Inkcha","Ginna"],"19:30-20:30":["Pancake","Arlee","Galeya"]}}
+};
+
+let ALL_MEMBERS = [];
+let selected = new Set();
+let currentDay = 'all';
+let slotRounds = {};
+
+function initializeApp() {
+  ALL_MEMBERS = Array.from(new Set(Object.values(DATA).flatMap(b => Object.values(b).flatMap(d => Object.values(d).flat())))).sort();
+  renderMemberGrid();
+  renderActivities();
+}
+
+function showPage(p, btn) {
+  document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.remove('hidden');
+  if (btn) btn.classList.add('active');
+}
+
+function setDay(d, el) {
+  currentDay = d;
+  document.querySelectorAll('#day-all, #day-30may, #day-31may, #day-1june').forEach(b => {
+    b.classList.replace('btn-primary', 'btn-secondary');
+  });
+  el.classList.replace('btn-secondary', 'btn-primary');
+  renderCalc();
+}
+
+function filterMembers() { renderMemberGrid(); }
+
+function toggleMember(m) {
+  if (selected.has(m)) selected.delete(m);
+  else selected.add(m);
+  renderMemberGrid();
+  renderCalc();
+  renderSelectedBar();
+  updateTotalPrice();
+}
+
+function clearAll() {
+  selected.clear();
+  slotRounds = {};
+  renderMemberGrid();
+  renderCalc();
+  renderSelectedBar();
+  updateTotalPrice();
+}
+
+function setSlotRound(slotId, delta) {
+  const current = slotRounds[slotId] || 1;
+  const next = Math.max(0, Math.min(10, current + delta));
+  slotRounds[slotId] = next;
+  renderCalc();
+  updateTotalPrice();
+}
+
+function setSlotZero(slotId) {
+  slotRounds[slotId] = 0;
+  renderCalc();
+  updateTotalPrice();
+}
+
+function calculateTotalPrice() {
+  let total = 0;
+  selected.forEach(m => {
+    BOOTHS.forEach(b => DAYS.forEach(d => {
+      const dayData = DATA[b.k] && DATA[b.k][d];
+      if (dayData) Object.entries(dayData).forEach(([t, arr]) => {
+        if (arr.includes(m)) {
+          const slotId = `${m}|${b.k}|${d}|${t}`;
+          const rounds = slotRounds[slotId] !== undefined ? slotRounds[slotId] : 1;
+          total += (b.price * rounds);
+        }
+      });
+    }));
+  });
+  return total;
+}
+
+function updateTotalPrice() {
+  const bar = document.getElementById('totalPriceBar');
+  const val = document.getElementById('totalPriceValue');
+  const klabBtn = document.getElementById('klabBtnContainer');
+  if (selected.size === 0) { bar.classList.add('hidden'); klabBtn.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  klabBtn.classList.remove('hidden');
+  val.textContent = calculateTotalPrice().toLocaleString() + ' บาท';
+}
+
+function renderMemberGrid() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = ALL_MEMBERS.filter(m => m.toLowerCase().includes(q));
+  document.getElementById('memberGrid').innerHTML = filtered.map(m =>
+    `<div class="member-chip ${selected.has(m) ? 'selected' : ''}" onclick="toggleMember('${m}')">${m}</div>`
+  ).join('');
+}
+
+function renderSelectedBar() {
+  const bar = document.getElementById('selectedBar');
+  if (selected.size === 0) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  document.getElementById('selChips').innerHTML = Array.from(selected).sort().map(m =>
+    `<span class="selected-chip">${m}<span onclick="toggleMember('${m}')" class="cursor-pointer ml-1 opacity-70">×</span></span>`
+  ).join('');
+}
+
+function renderCalc() {
+  const el = document.getElementById('calcResults');
+  if (selected.size === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="ti ti-ticket"></i></div><div class="empty-state-text">เลือกเมมเบอร์เพื่อเริ่มคำนวณ</div></div>';
+    return;
+  }
+  let html = '';
+  Array.from(selected).sort().forEach(m => {
+    const slots = [];
+    BOOTHS.forEach(b => (currentDay === 'all' ? DAYS : [currentDay]).forEach(d => {
+      const dayData = DATA[b.k] && DATA[b.k][d];
+      if (dayData) Object.entries(dayData).forEach(([t, arr]) => {
+        if (arr.includes(m)) slots.push({ m, b, d, t, id: `${m}|${b.k}|${d}|${t}` });
+      });
+    }));
+
+    let memberTotal = 0;
+    slots.forEach(s => { memberTotal += (s.b.price * (slotRounds[s.id] !== undefined ? slotRounds[s.id] : 1)); });
+
+    html += `<div class="result-card neon-glow">
+      <div class="flex justify-between items-center mb-4">
+        <div class="result-name">${m}</div>
+        <div class="text-green-400 font-bold">${memberTotal.toLocaleString()} บาท</div>
+      </div>`;
+
+    if (slots.length === 0) html += `<p class="text-gray-500 text-sm italic">ไม่มีกิจกรรมในวันที่เลือก</p>`;
+    else {
+      const byDay = {}; slots.forEach(s => { byDay[s.d] = byDay[s.d] || []; byDay[s.d].push(s); });
+      DAYS.forEach(d => {
+        if (!byDay[d]) return;
+        html += `<div class="mb-4"><div class="text-xs font-bold text-yellow-500 mb-2 uppercase tracking-wider">${d}</div>`;
+        byDay[d].sort((a,b) => a.t.localeCompare(b.t)).forEach(s => {
+          const rounds = slotRounds[s.id] !== undefined ? slotRounds[s.id] : 1;
+          html += `<div class="slot-item ${rounds === 0 ? 'zero-round' : ''}">
+            <div class="slot-info">
+              <div class="slot-time-booth">${s.t} - ${s.b.s}</div>
+              <div class="slot-price-calc">${s.b.price}฿ × ${rounds} ครั้ง = ${(s.b.price * rounds).toLocaleString()}฿</div>
+            </div>
+            <div class="slot-controls">
+              <button class="round-btn" onclick="setSlotRound('${s.id}', -1)" ${rounds <= 0 ? 'disabled' : ''}>-</button>
+              <span class="round-count">${rounds}</span>
+              <button class="round-btn" onclick="setSlotRound('${s.id}', 1)" ${rounds >= 10 ? 'disabled' : ''}>+</button>
+              <button class="btn-set-zero" onclick="setSlotZero('${s.id}')" title="เซ็ตเป็น 0"><i class="ti ti-trash"></i></button>
+            </div>
+          </div>`;
+        });
+        html += `</div>`;
+      });
+    }
+    html += `</div>`;
+  });
+  el.innerHTML = html;
+}
+
+function openKlab() {
+  const total = calculateTotalPrice();
+  const mamaPrice = 7;
+  document.getElementById('klabTotalValue').textContent = total.toLocaleString() + '฿';
+  document.getElementById('klabMamaCount').textContent = Math.ceil(total / mamaPrice).toLocaleString();
+  
+  let ticketCount = 0;
+  let itemsHtml = '';
+  
+  Array.from(selected).sort().forEach(m => {
+    let mItems = [];
+    BOOTHS.forEach(b => DAYS.forEach(d => {
+      const dayData = DATA[b.k] && DATA[b.k][d];
+      if (dayData) Object.entries(dayData).forEach(([t, arr]) => {
+        if (arr.includes(m)) {
+          const slotId = `${m}|${b.k}|${d}|${t}`;
+          const rounds = slotRounds[slotId] !== undefined ? slotRounds[slotId] : 1;
+          if (rounds > 0) {
+            ticketCount += rounds;
+            mItems.push({ d, t, b: b.s, p: b.price, r: rounds });
+          }
+        }
+      });
+    }));
+
+    if (mItems.length > 0) {
+      itemsHtml += `<div class="border-l-2 border-pink-500 pl-3 py-1 mb-3">
+        <div class="font-bold text-cyan-400 text-xs">${m}</div>`;
+      mItems.forEach(item => {
+        itemsHtml += `<div class="flex justify-between text-[9px] text-gray-300 mt-0.5">
+          <span>${item.d} ${item.t} - ${item.b} (x${item.r})</span>
+          <span class="text-white">${(item.p * item.r).toLocaleString()}฿</span>
+        </div>`;
+      });
+      itemsHtml += `</div>`;
+    }
+  });
+  
+  document.getElementById('klabItemList').innerHTML = itemsHtml;
+  document.getElementById('klabTicketCount').textContent = ticketCount.toLocaleString();
+  
+  const messages = ["เพื่อรอยยิ้มของเมมเบอร์ เรายอมกินแกลบ!", "อิ่มใจแต่ท้องกิ่ว คือนิยามของงานนี้", "บะหมี่กึ่งสำเร็จรูปคือเพื่อนที่ดีที่สุดของคุณ", "ยอดนี้... กู้ธนาคารไหนได้บ้างครับ?"];
+  document.getElementById('klabMessage').textContent = `"${messages[Math.floor(Math.random() * messages.length)]}"`;
+  
+  document.getElementById('klabModal').style.display = 'flex';
+}
+
+function closeKlab() { document.getElementById('klabModal').style.display = 'none'; }
+
+async function downloadKlabImage() {
+  const area = document.getElementById('klabCaptureArea');
+  const btnRow = area.querySelector('.no-capture');
+  btnRow.style.display = 'none';
+  
+  try {
+    const canvas = await html2canvas(area, { backgroundColor: '#1a1f3a', scale: 2 });
+    const link = document.createElement('a');
+    link.download = 'klab-summary.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (err) {
+    alert('ดาวน์โหลดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+  } finally {
+    btnRow.style.display = 'flex';
+  }
+}
+
+async function shareKlab() {
+  const area = document.getElementById('klabCaptureArea');
+  const btnRow = area.querySelector('.no-capture');
+  btnRow.style.display = 'none';
+  
+  try {
+    const canvas = await html2canvas(area, { backgroundColor: '#1a1f3a', scale: 2 });
+    canvas.toBlob(async (blob) => {
+      const file = new File([blob], 'klab-summary.png', { type: 'image/png' });
+      if (navigator.share) {
+        await navigator.share({
+          files: [file],
+          title: 'สรุปยอดแกลบ ON CLOUD 9',
+          text: `สรุปยอดเปย์งาน ON CLOUD 9 ของฉัน ทั้งหมด ${document.getElementById('klabTotalValue').textContent}!`
+        });
+      } else {
+        alert('เบราว์เซอร์ของคุณไม่รองรับการแชร์โดยตรง กรุณาดาวน์โหลดรูปแทน');
+      }
+    });
+  } catch (err) {
+    console.error(err);
+  } finally {
+    btnRow.style.display = 'flex';
+  }
+}
+
+function renderActivities() {
+  document.getElementById('activitiesGrid').innerHTML = BOOTHS.map(b => `
+    <div class="activity-card neon-glow p-4 rounded-xl glass">
+      <div class="flex justify-between mb-2"><div class="text-xl font-bold text-pink-500">${b.s}</div><div class="text-cyan-400 font-bold">${b.price}฿</div></div>
+      <p class="text-xs text-gray-400">ร่วมกิจกรรมสนุกๆ ที่บูธ ${b.s}</p>
+    </div>`).join('');
+}
+
+document.addEventListener('DOMContentLoaded', initializeApp);
+</script>
+</body>
+</html>
